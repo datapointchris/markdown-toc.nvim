@@ -188,7 +188,8 @@ function M.run(opts)
     return update_or_insert_toc(fnopts)
   end
 
-  local cmd = opts.fargs[1]
+  local typed = opts.fargs[1]
+  local cmd = typed
   if cmd == 'debug' then
     return _debug_show_headings()
   end
@@ -207,7 +208,7 @@ function M.run(opts)
   end
 
   if not found then
-    vim.notify(('Unknown command %s. The subcommands are %s'):format(cmd, table.concat(M.commands, ', ')), vim.log.levels.ERROR)
+    vim.notify(('Unknown command %s. The subcommands are %s'):format(typed, table.concat(M.commands, ', ')), vim.log.levels.ERROR)
     return
   end
 
