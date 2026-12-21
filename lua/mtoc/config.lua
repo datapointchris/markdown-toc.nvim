@@ -46,36 +46,42 @@ M.defaults = {
 ---@type mtoc.Config
 M.opts = vim.deepcopy(M.defaults)
 
----Should be called after merge_opts (ensure config.opts is non-empty)
+---Whether `value` is a table keyed only by 1 to n, the empty table included
+---@param value any
+---@return boolean
+local function is_list(value)
+  if type(value) ~= 'table' then
+    return false
+  end
+  local count = 0
+  for _ in pairs(value) do
+    count = count + 1
+  end
+  return count == #value
+end
+
+---Turn each shortcut form in `opts` into the form its default has. Which options take a shortcut
+---follows from `defaults`. A section whose default has `enabled` takes a boolean, standing for its
+---defaults with `enabled` set to that boolean. An option whose default is a list takes a string,
+---standing for a list of that one string. Called after every merge, so `opts` is never empty.
 function M.resolve_shortcut_opts()
-  ---@type any
-  local value = M.opts.fences
-  if type(value) == 'boolean' then
-    M.opts.fences = vim.deepcopy(M.defaults.fences)
-    if not value then
-      M.opts.fences.enabled = false
+  ---@type table<string, any>
+  local opts = M.opts
+  for section, default in pairs(M.defaults) do
+    if type(opts[section]) == 'boolean' and default.enabled ~= nil then
+      local enabled = opts[section]
+      opts[section] = vim.deepcopy(default)
+      opts[section].enabled = enabled
     end
-  end
 
-  value = M.opts.auto_update
-  if type(value) == 'boolean' then
-    M.opts.auto_update = vim.deepcopy(M.defaults.auto_update)
-    if not value then
-      M.opts.auto_update.enabled = false
+    local values = opts[section]
+    if type(values) == 'table' then
+      for name, default_value in pairs(default) do
+        if type(values[name]) == 'string' and is_list(default_value) then
+          values[name] = { values[name] }
+        end
+      end
     end
-  end
-
-  if type(M.opts.auto_update.events) == 'string' then
-    ---@diagnostic disable-next-line
-    M.opts.auto_update.events = { M.opts.auto_update.events }
-  end
-  if type(M.opts.toc_list.markers) == 'string' then
-    ---@diagnostic disable-next-line
-    M.opts.toc_list.markers = { M.opts.toc_list.markers }
-  end
-  if type(M.opts.headings.exclude) == 'string' then
-    ---@diagnostic disable-next-line
-    M.opts.headings.exclude = { M.opts.headings.exclude }
   end
 end
 

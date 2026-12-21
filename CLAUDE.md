@@ -40,10 +40,13 @@ are the defaults rather than the user's settings. The spec fails when any
 ## Options take one shape after every merge
 
 `resolve_shortcut_opts` runs after `setup()` and after `update_config()`. It
-turns a boolean `fences` or `auto_update` into its table form. It turns a string
-`markers`, `events` or `exclude` into a one-item list. A new option with a
-shortcut form is normalized there too, because the rest of the code reads only
-the table and list forms.
+reads which options take a shortcut from `defaults`, so it names none of them.
+When a section's default has an `enabled` field, a boolean for that section
+becomes its default table with `enabled` set to the boolean. That covers
+`fences` and `auto_update`. When an option's default is a list, a string for it
+becomes a one-item list. That covers `markers`, `events` and `exclude`. A new
+option gets the matching shortcut from the shape of its default. The rest of the
+code reads only the table and list forms.
 
 `defaults` is never written. `setup()` merges onto a deep copy of it, and a
 boolean shortcut expands to a deep copy of its table. `vim.tbl_deep_extend`
