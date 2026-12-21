@@ -123,12 +123,14 @@ manual `:Mtoc update` never joins, so it is its own undo step.
 
 ## A subcommand abbreviation runs the first prefix match
 
-`M.run` matches the typed word against the start of each name in `M.commands`,
-in order, and runs the first hit. The word is a literal prefix, compared with
-`vim.startswith`. Nothing detects ambiguity, so a new subcommand sharing a leading
-letter with an existing one changes what the short form runs. `M.commands` is
-also the completion list. `:Mtoc debug` is handled before the match and is not
-in that list. It inserts the bare generated list below the cursor, without
+`subcommands` in `init.lua` lists each subcommand's name beside the function
+it runs. A new subcommand is one entry there. `M.run` matches the typed word
+against the start of each name, in that list's order, and runs the first hit.
+The word is a literal prefix, compared with `vim.startswith`. Nothing detects
+ambiguity. So when a new subcommand shares a leading letter with an existing
+one, its place in the list decides what the short form runs. `M.commands` holds
+the names taken from that list, and it is the completion list. `:Mtoc debug` is
+handled before the match and is not in that list. It inserts the bare generated list below the cursor, without
 fences or the post-processor.
 
 ## The README is the source of the vimdoc

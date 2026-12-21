@@ -6,7 +6,6 @@ local empty_or_nil = utils.empty_or_nil
 local falsey = utils.falsey
 
 local M = {}
-M.commands = { 'insert', 'update', 'remove', 'toggle' }
 
 ---The fence line for a fence text, which is the same shape at the start and the end of a ToC
 ---@param fence string
@@ -175,6 +174,25 @@ local function _debug_show_headings()
   utils.insert_lines(line, lines)
 end
 
+---Each `:Mtoc` subcommand and what it runs, in the order a typed prefix is matched against them
+---@type { name: string, run: fun(opts: table) }[]
+local subcommands = {
+  { name = 'insert', run = insert_toc },
+  {
+    name = 'update',
+    run = function(opts)
+      return update_toc(opts, false)
+    end,
+  },
+  { name = 'remove', run = remove_toc },
+  { name = 'toggle', run = toggle_auto_update },
+}
+
+---The subcommand names, which are also `:Mtoc`'s completion list
+M.commands = vim.tbl_map(function(subcommand)
+  return subcommand.name
+end, subcommands)
+
 ---Run `:Mtoc` with the arguments Neovim passes a user command's callback
 ---@param opts table
 function M.run(opts)
@@ -198,31 +216,13 @@ function M.run(opts)
     cmd = cmd:sub(1, #cmd - 1)
   end
 
-  local found = false
-  for _, v in ipairs(M.commands) do
-    if vim.startswith(v, cmd) then
-      cmd = v
-      found = true
-      break
+  for _, subcommand in ipairs(subcommands) do
+    if vim.startswith(subcommand.name, cmd) then
+      return subcommand.run(fnopts)
     end
   end
 
-  if not found then
-    vim.notify(('Unknown command %s. The subcommands are %s'):format(typed, table.concat(M.commands, ', ')), vim.log.levels.ERROR)
-    return
-  end
-
-  if cmd == 'insert' then
-    return insert_toc(fnopts)
-  elseif cmd == 'update' then
-    return update_toc(fnopts, false)
-  elseif cmd == 'remove' then
-    return remove_toc()
-  elseif cmd == 'toggle' then
-    return toggle_auto_update()
-  else
-    vim.notify('INTERNAL ERROR: Unhandled command ' .. cmd, vim.log.levels.ERROR)
-  end
+  vim.notify(('Unknown command %s. The subcommands are %s'):format(typed, table.concat(M.commands, ', ')), vim.log.levels.ERROR)
 end
 
 local augroup = 'mtoc'
