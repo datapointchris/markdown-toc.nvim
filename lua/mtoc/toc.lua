@@ -2,12 +2,11 @@ local config = require('mtoc.config')
 local utils = require('mtoc.utils')
 
 local M = {}
-M.link_formatters = {}
 
 ---Link formatter based on GitHub Flavoured Markdown
 ---@param existing_headings { [string]: number }
 ---@param heading string
-function M.link_formatters.gfm(existing_headings, heading)
+local function gfm(existing_headings, heading)
   heading = vim.fn.tolower(heading)
 
   -- Strip leading and trailing underscores
@@ -46,7 +45,7 @@ end
 ---Letters, digits and underscores are kept, and each run of anything else between them becomes one dash.
 ---@param existing_headings { [string]: boolean }
 ---@param heading string
-function M.link_formatters.forgejo(existing_headings, heading)
+local function forgejo(existing_headings, heading)
   heading = vim.fn.tolower(heading)
   heading = vim.fn.substitute(heading, [=[[^[:alnum:]À-ÿЀ-ӿ一-龿぀-ゟ゠-ヿ가-힯_]\+]=], '-', 'g')
   heading = vim.fn.substitute(heading, [[^-\+\|-\+$]], '', 'g')
@@ -63,6 +62,14 @@ function M.link_formatters.forgejo(existing_headings, heading)
   existing_headings[slug] = true
   return slug
 end
+
+---Each value `toc_list.link_formatter` accepts, keyed by that name. The keys are also the
+---mtoc.LinkFormatterName type the option's annotations use.
+---@enum (key) mtoc.LinkFormatterName
+M.link_formatters = {
+  gfm = gfm,
+  forgejo = forgejo,
+}
 
 ---@see find_fences
 local function _find_fences(fstart, fend, lines)
