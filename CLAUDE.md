@@ -156,9 +156,11 @@ the ToC.
 
 The README carries its own ToC between `<!-- mtoc-start -->` and
 `<!-- mtoc-end -->`. Saving the README with the plugin at its defaults rewrites
-that ToC with `*` markers. The markdownlint hook's `--fix` then rewrites them to
-`-`, to match the README's other lists. With `toc_list.markers = "-"`, the
-regenerated ToC matches the committed one byte for byte.
+that ToC with `*` markers. The markdownlint hook takes the first list's marker as
+the one for the whole file, and the ToC is the first list. So its `--fix` then
+rewrites the README's other lists to `*`. Save the README with
+`toc_list.markers = "-"` instead. The regenerated ToC then matches the committed
+one byte for byte.
 
 ## The commit hook runs a headless spec, and the README is a second fixture
 
