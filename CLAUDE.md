@@ -91,8 +91,11 @@ GitHub, which drops punctuation and turns each space into a dash. `forgejo`
 follows Forgejo's `CleanValue`, which keeps letters, digits and underscores and
 turns each run of anything else into one dash, so `1.29.0` becomes `1-29-0`.
 Both build their regex from `slug_letters`, the one list of the Unicode ranges
-that count as letters. A name with no formatter raises an error listing the ones
-there are.
+that count as letters: ASCII, Latin-1, Cyrillic, Chinese, Japanese and Korean.
+GitHub and Forgejo keep letters of every script. A letter outside those ranges,
+such as `ł` or any Greek one, is dropped by `gfm` and becomes a dash in
+`forgejo`, so the link misses its heading. A name with no formatter raises an
+error listing the ones there are.
 
 ## Fences and code blocks are matched as plain text
 

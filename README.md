@@ -243,6 +243,12 @@ toc_list = {
 },
 ```
 
+Both formatters know only ASCII, Latin-1, Cyrillic, Chinese, Japanese and Korean
+letters. They treat any other letter as punctuation, so the link misses its
+heading, and nothing reports it. `## Łódź` links to `#ód` under both. A heading
+with no known letter loses all of them: `## Ελληνικά` links to `#` under
+`'gfm'`, and to `#heading` under `'forgejo'`.
+
 A `link_formatter` that names no formatter raises an error listing the ones
 there are. A repeated heading takes a `-1`, `-2` suffix, as on GitHub.
 
