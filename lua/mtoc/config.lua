@@ -1,7 +1,8 @@
 local M = {}
 
 ---Every option at its default. The README's "Full configuration" section describes each one, and
----the spec fails when that section's values differ from these.
+---the spec fails when that section's values differ from these. It checks a function only for being
+---there, so a change to a default function is copied into that section by hand.
 ---@type mtoc.Config
 M.defaults = {
   headings = {

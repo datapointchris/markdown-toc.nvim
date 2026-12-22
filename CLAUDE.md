@@ -58,7 +58,9 @@ A new option needs its default in `config.lua` and a field in both
 `mtoc.Config` and `mtoc.UserConfig`. `config.lua` holds the values and no
 prose. The README's full configuration block, which is also the vimdoc,
 describes each option. The spec loads that block and fails when an option is
-missing from it or its value differs from `config.defaults`.
+missing from it or its value differs from `config.defaults`. It checks only that
+a function default is present, never what the function does. So when a default
+function changes, copy the change into the README block by hand.
 
 ## Headings are collected in one pass, in document order
 
