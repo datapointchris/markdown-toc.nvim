@@ -154,10 +154,14 @@ followed by the command that fixes it:
 
 THE TOC LISTS ONLY THE HEADINGS BELOW IT*mtoc-the-toc-lists-only-the-headings-below-it*
 
-The scan starts below the line the ToC goes under. For an insert that is the
+The list starts below the line the ToC goes under. For an insert that is the
 cursor line. For an update it is the line above the old ToC.
-`headings.before_toc = true` starts the scan at the top of the buffer. It moves
-where the scan starts, never where the ToC goes.
+`headings.before_toc = true` starts the list at the top of the buffer. It moves
+where the list starts, never where the ToC goes.
+
+The headings above the ToC still count toward the `-1` suffixes on repeated
+links. So under a `# Install` title, a `## Install` section links to
+`#install-1`.
 
 An entry’s depth is the number of headings above it still open at a shallower
 level. So two `###` headings with no `##` above them are siblings at the top. A
@@ -232,6 +236,12 @@ heading `Version 1.2.0` links to `#version-120` under `'gfm'`, and to
       link_formatter = 'forgejo',
     },
 <
+
+Both formatters know only ASCII, Latin-1, Cyrillic, Chinese, Japanese and
+Korean letters. They treat any other letter as punctuation, so the link misses
+its heading, and nothing reports it. `## Łódź` links to `#ód` under both. A
+heading with no known letter loses all of them: `## Ελληνικά` links to
+`#` under `'gfm'`, and to `#heading` under `'forgejo'`.
 
 A `link_formatter` that names no formatter raises an error listing the ones
 there are. A repeated heading takes a `-1`, `-2` suffix, as on GitHub.
@@ -346,8 +356,13 @@ FENCES ARE HOW A TOC IS FOUND AGAIN *mtoc-fences-are-how-a-toc-is-found-again*
 
 A fence is an HTML comment around the fence text, `<!-- mtoc-start -->` and
 `<!-- mtoc-end -->` by default. `fences.start_text` and `fences.end_text` set
-the text. `:Mtoc update`, `:Mtoc remove` and the update on save find the ToC by
-the first lines containing those comments, outside code blocks.
+the text. `:Mtoc update`, `:Mtoc remove` and the update on save look for the
+first end fence outside code blocks. The ToC runs from the nearest start fence
+above it.
+
+A fence counts only on a line of its own, though spaces around it are fine. So
+a sentence that quotes `<!-- mtoc-start -->` is never taken for one, and
+neither is a fence with other text beside it.
 
 A ToC written under one fence text is invisible under another. After the fence
 text changes, select the old ToC with its fences and run `:'<,'>Mtoc!`. That
@@ -436,8 +451,7 @@ lazy.nvim’s `opts`.
 >lua
     {
       headings = {
-        -- List the headings above the ToC too, by scanning from the top of the
-        -- buffer.
+        -- List the headings above the ToC too.
         before_toc = false,
         -- Lua patterns, as a list or one string, matched anywhere in a heading's
         -- text. Or a function that takes the text and returns true to leave the
