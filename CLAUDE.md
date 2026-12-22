@@ -118,8 +118,8 @@ moves where the scan starts to the top of the buffer, never where the ToC goes.
 `replace_toc` renders the new ToC from the buffer's lines with the old ToC cut
 out, then compares it with the old one. An equal ToC is never written, so a
 save with the ToC current leaves `changedtick` and the undo tree alone. Every
-update and every range `:Mtoc` goes through it. Only `insert` and `remove`
-write unconditionally.
+update and every range `:Mtoc` goes through it. Every other write to the buffer
+skips the comparison.
 
 The save-time update passes `join`, which runs `undojoin` before it writes. So
 the ToC change lands in the undo block of the edit that caused it, and one `u`
