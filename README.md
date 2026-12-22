@@ -74,10 +74,14 @@ it outright.
 Open a markdown file with a title on line 1 and a few `##` headings below it:
 
 ```vim
-:1             " the ToC goes below the cursor line, so start on the title
-:Mtoc          " no ToC yet, so this inserts one between two fence comments
-:write         " rename a heading first: the save rewrites its ToC entry
-:autocmd mtoc  " the update on save, checked first when a save changes nothing
+" The ToC goes below the cursor line, so start on the title.
+:1
+" There is no ToC yet, so this inserts one between two fence comments.
+:Mtoc
+" Rename a heading first: the save rewrites its ToC entry.
+:write
+" The update on save, checked first when a save changes nothing.
+:autocmd mtoc
 ```
 
 `:Mtoc` leaves the buffer like this:
@@ -109,14 +113,22 @@ one. It passes over a file with neither fence without a message.
 ## `:Mtoc` updates the ToC there is, or inserts one
 
 ```vim
-:Mtoc          " update the fenced ToC, or insert one below the cursor
-:Mtoc insert   " insert a ToC below the cursor, fenced unless fences are off
-:Mtoc update   " rewrite the fenced ToC, or report why there is none to rewrite
-:Mtoc remove   " delete the fenced ToC, fences included
-:Mtoc toggle   " turn the update on save off, or back on
-:'<,'>Mtoc     " replace the selected lines with a ToC, unfenced
-:'<,'>Mtoc!    " the same, fenced
-:Mtoc debug    " insert the bare heading list below the cursor
+" Update the fenced ToC, or insert one below the cursor.
+:Mtoc
+" Insert a ToC below the cursor, fenced unless fences are off.
+:Mtoc insert
+" Rewrite the fenced ToC, or report why there is none to rewrite.
+:Mtoc update
+" Delete the fenced ToC, fences included.
+:Mtoc remove
+" Turn the update on save off, or back on.
+:Mtoc toggle
+" Replace the selected lines with a ToC, unfenced.
+:'<,'>Mtoc
+" The same, fenced.
+:'<,'>Mtoc!
+" Insert the bare heading list below the cursor.
+:Mtoc debug
 ```
 
 A subcommand runs from any prefix of its name, so `:Mtoc u` is `:Mtoc update`.
