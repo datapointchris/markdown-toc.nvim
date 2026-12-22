@@ -65,13 +65,14 @@ function changes, copy the change into the README block by hand.
 ## Headings are collected in one pass, in document order
 
 ToC order is declaration order, so `gen_toc_list` builds no tree. The scan
-starts below the cursor line, or below the old ToC's position on update. A
-title above the ToC is therefore left out of it, unless `headings.before_toc`
-is set. An entry's depth is the number of headings above it still open at a
-lower level, kept as a stack of levels. So two h3s with no h2 above them are
-siblings at the top, and an h4 directly under an h2 sits one level in. Each
-entry's marker is picked from `toc_list.markers` by that depth, which is what
-`cycle_markers` cycles.
+covers the whole buffer, and the list starts below the cursor line, or below the
+old ToC's position on update. A title above the ToC is therefore left out of it,
+unless `headings.before_toc` is set. Its slug is still built, so a later heading
+with the same text takes the suffix that GitHub gives it. An entry's depth is
+the number of listed headings above it still open at a lower level, kept as a
+stack of levels. So two h3s with no h2 above them are siblings at the top, and
+an h4 directly under an h2 sits one level in. Each entry's marker is picked from
+`toc_list.markers` by that depth, which is what `cycle_markers` cycles.
 
 A heading `headings.exclude` matches, or one outside `headings.min_level` and
 `headings.max_level`, is dropped after its slug is built. It still counts
@@ -114,7 +115,7 @@ a heading.
 `utils.delete_lines(s, e)` takes 1-based inclusive line numbers.
 `utils.insert_lines(n, lines)` and `gen_toc_list(n)` both act below line `n`.
 So a ToC at lines `s` to `e` is regenerated below `s - 1`. `headings.before_toc`
-moves where the scan starts to the top of the buffer, never where the ToC goes.
+moves where the list starts to the top of the buffer, never where the ToC goes.
 
 ## An update writes only a ToC that differs
 

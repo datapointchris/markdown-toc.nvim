@@ -161,10 +161,14 @@ followed by the command that fixes it:
 
 ## The ToC lists only the headings below it
 
-The scan starts below the line the ToC goes under. For an insert that is the
+The list starts below the line the ToC goes under. For an insert that is the
 cursor line. For an update it is the line above the old ToC.
-`headings.before_toc = true` starts the scan at the top of the buffer. It moves
-where the scan starts, never where the ToC goes.
+`headings.before_toc = true` starts the list at the top of the buffer. It moves
+where the list starts, never where the ToC goes.
+
+The headings above the ToC still count toward the `-1` suffixes on repeated
+links. So under a `# Install` title, a `## Install` section links to
+`#install-1`.
 
 An entry's depth is the number of headings above it still open at a shallower
 level. So two `###` headings with no `##` above them are siblings at the top. A
@@ -442,8 +446,7 @@ lazy.nvim's `opts`.
 ```lua
 {
   headings = {
-    -- List the headings above the ToC too, by scanning from the top of the
-    -- buffer.
+    -- List the headings above the ToC too.
     before_toc = false,
     -- Lua patterns, as a list or one string, matched anywhere in a heading's
     -- text. Or a function that takes the text and returns true to leave the

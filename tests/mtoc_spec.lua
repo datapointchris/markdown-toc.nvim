@@ -212,6 +212,12 @@ check(
 )
 mtoc.setup({})
 
+local repeated = vim.list_extend({ '# A', '' }, fenced({ '* [A](#a-1)' }))
+table.insert(repeated, '## A')
+scratch({ '# A', '', '## A' }, 2)
+vim.cmd('Mtoc insert')
+check('a heading above the ToC still counts toward repeated slugs', vim.deep_equal(buffer_lines(), repeated))
+
 mtoc.setup({ headings = { exclude = { '^Sub$' } } })
 scratch(document, 2)
 vim.cmd('Mtoc insert')

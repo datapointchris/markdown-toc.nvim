@@ -21,15 +21,15 @@ end
 ---@param disable_fence boolean|nil
 ---@return string[]|nil
 local function render_toc(buffer, insert_at, disable_fence)
-  local scan_from = insert_at
+  local list_from = insert_at
   if config.opts.headings.before_toc then
-    scan_from = 0
+    list_from = 0
   end
 
   local fences = config.opts.fences
   local use_fence = fences.enabled and not disable_fence
 
-  local lines = toc.gen_toc_list(scan_from, buffer)
+  local lines = toc.gen_toc_list(list_from, buffer)
   if empty_or_nil(lines) then
     if not use_fence then
       return nil

@@ -142,7 +142,7 @@ end
 
 ---Returns a list of strings representing the lines of the ToC list.
 ---Calls both link formatter and item formatter based on config.
----@param start_from integer|nil The line number before which, headings will be ignored
+---@param start_from integer|nil List only the headings below this line. Those above still count toward duplicate slugs
 ---@param buffer string[]|nil The lines to scan, in place of the current buffer's
 ---@return string[] lines List of lines to be inserted as ToC
 function M.gen_toc_list(start_from, buffer)
@@ -193,7 +193,7 @@ function M.gen_toc_list(start_from, buffer)
   -- Levels of the headings still open above the next entry, outermost first.
   local open_levels = {}
 
-  for _, line in ipairs(vim.list_slice(buffer, start_from + 1)) do
+  for lineno, line in ipairs(buffer) do
     if utils.is_code_fence(line) then
       is_inside_code_block = not is_inside_code_block
     end
@@ -211,9 +211,12 @@ function M.gen_toc_list(start_from, buffer)
     name = name:gsub('%[%[[^%]|]-|([^%]]-)%]%]', '%1'):gsub('%[%[([^%]]-)%]%]', '%1')
     name = name:gsub('%[(.-)%]%(.-%)', '%1')
 
-    -- An excluded heading, or one outside the level bounds, still counts toward
-    -- duplicate slugs, as it does in GitHub's anchors.
+    -- A heading above start_from, an excluded one, or one outside the level
+    -- bounds still counts toward duplicate slugs, as it does in GitHub's anchors.
     local link = format_link(all_heading_links, name)
+    if lineno <= start_from then
+      goto nextline
+    end
     local level = #prefix
     if is_excluded(name) or level < headings_config.min_level or level > headings_config.max_level then
       goto nextline
