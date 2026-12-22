@@ -87,8 +87,9 @@ same reason. A repeated slug takes a `-1`, `-2` suffix, as GitHub's anchors do.
 GitHub, which drops punctuation and turns each space into a dash. `forgejo`
 follows Forgejo's `CleanValue`, which keeps letters, digits and underscores and
 turns each run of anything else into one dash, so `1.29.0` becomes `1-29-0`.
-Both treat the same Unicode ranges as letters. A name with no formatter raises
-an error listing the ones there are.
+Both build their regex from `slug_letters`, the one list of the Unicode ranges
+that count as letters. A name with no formatter raises an error listing the ones
+there are.
 
 ## Fences and code blocks are matched as plain text
 

@@ -3,6 +3,10 @@ local utils = require('mtoc.utils')
 
 local M = {}
 
+---What every link formatter keeps as a letter or digit, as the inside of a Vim regex class. The ranges are
+---Latin-1, Cyrillic, CJK, Hiragana, Katakana and Hangul. Each formatter adds the other characters it keeps.
+local slug_letters = [=[[:alnum:]\u00C0-\u00FF\u0400-\u04ff\u4e00-\u9fbf\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF]=]
+
 ---Link formatter based on GitHub Flavoured Markdown
 ---@param existing_headings { [string]: number }
 ---@param heading string
@@ -14,12 +18,7 @@ local function gfm(existing_headings, heading)
 
   -- Strip non-alphanumric non-latin-extended, and non-CJK characters.
   -- Lua doesn't handle unicode very well.
-  heading = vim.fn.substitute(
-    heading,
-    [[[^[:alnum:]\u00C0-\u00FF\u0400-\u04ff\u4e00-\u9fbf\u3040-\u309F\u30A0-\u30FF\uAC00-\uD7AF _-]] .. ']',
-    '',
-    'g'
-  )
+  heading = vim.fn.substitute(heading, '[^' .. slug_letters .. ' _-]', '', 'g')
 
   -- Convert all spaces to dashes
   heading = heading:gsub(' ', '-')
@@ -47,7 +46,7 @@ end
 ---@param heading string
 local function forgejo(existing_headings, heading)
   heading = vim.fn.tolower(heading)
-  heading = vim.fn.substitute(heading, [=[[^[:alnum:]À-ÿЀ-ӿ一-龿぀-ゟ゠-ヿ가-힯_]\+]=], '-', 'g')
+  heading = vim.fn.substitute(heading, '[^' .. slug_letters .. [[_]\+]], '-', 'g')
   heading = vim.fn.substitute(heading, [[^-\+\|-\+$]], '', 'g')
   if heading == '' then
     heading = 'heading'
