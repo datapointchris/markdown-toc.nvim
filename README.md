@@ -459,7 +459,7 @@ lazy.nvim's `opts`.
     -- marker, indent, depth and raw_line. Changing item_format_string changes
     -- the format and keeps the ${field} substitution.
     item_formatter = function(item_info, fmtstr)
-      local s = fmtstr:gsub([[${(%w-)}]], function(key)
+      local s = fmtstr:gsub([[${([%w_]-)}]], function(key)
         return item_info[key] or ('${' .. key .. '}')
       end)
       return s

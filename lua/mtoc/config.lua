@@ -18,7 +18,7 @@ M.defaults = {
     indent_size = 2,
     item_format_string = '${indent}${marker} [${name}](#${link})',
     item_formatter = function(item_info, fmtstr)
-      local s = fmtstr:gsub([[${(%w-)}]], function(key)
+      local s = fmtstr:gsub([[${([%w_]-)}]], function(key)
         return item_info[key] or ('${' .. key .. '}')
       end)
       return s
