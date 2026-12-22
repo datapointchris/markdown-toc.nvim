@@ -70,6 +70,15 @@ M.link_formatters = {
   forgejo = forgejo,
 }
 
+---Whether the line is the fence and nothing else, apart from surrounding whitespace. A sentence that
+---quotes the fence is not one, because the update on save overwrites whatever sits between two fences.
+---@param line string
+---@param fence string
+---@return boolean
+local function is_toc_fence(line, fence)
+  return vim.trim(line) == fence
+end
+
 ---@see find_fences
 local function _find_fences(fstart, fend, lines)
   local locations = {}
@@ -83,10 +92,10 @@ local function _find_fences(fstart, fend, lines)
       in_code = not in_code
     else
       if not in_code then
-        if string.find(line, fstart, 1, true) then
+        if is_toc_fence(line, fstart) then
           locations.start = i
         end
-        if string.find(line, fend, 1, true) then
+        if is_toc_fence(line, fend) then
           locations.end_ = i
         end
       end
@@ -105,7 +114,7 @@ local function _find_fences_same(fence, lines)
       in_code = not in_code
     else
       if not in_code then
-        if string.find(line, fence, 1, true) then
+        if is_toc_fence(line, fence) then
           if locations.start then
             locations.end_ = i
             break

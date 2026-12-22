@@ -350,8 +350,13 @@ lines between the list and each fence, 1 by default.
 
 A fence is an HTML comment around the fence text, `<!-- mtoc-start -->` and
 `<!-- mtoc-end -->` by default. `fences.start_text` and `fences.end_text` set
-the text. `:Mtoc update`, `:Mtoc remove` and the update on save find the ToC by
-the first lines containing those comments, outside code blocks.
+the text. `:Mtoc update`, `:Mtoc remove` and the update on save look for the
+first end fence outside code blocks. The ToC runs from the nearest start fence
+above it.
+
+A fence counts only on a line of its own, though spaces around it are fine. So
+a sentence that quotes `<!-- mtoc-start -->` is never taken for one, and neither
+is a fence with other text beside it.
 
 A ToC written under one fence text is invisible under another. After the fence
 text changes, select the old ToC with its fences and run `:'<,'>Mtoc!`. That

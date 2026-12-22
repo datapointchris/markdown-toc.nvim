@@ -65,6 +65,11 @@ vim.cmd('Mtoc remove')
 local removed = vim.list_extend(vim.deepcopy(document), { '## Three' })
 check('remove deletes the ToC and its fences', vim.deep_equal(buffer_lines(), removed))
 
+local quoting = vim.list_extend({ 'It sits between `<!-- mtoc-start -->` and `<!-- mtoc-end -->`.' }, with_toc(default_toc))
+scratch(quoting, 1)
+vim.cmd('Mtoc update')
+check('update leaves a sentence that quotes both fences as written', vim.deep_equal(buffer_lines(), quoting))
+
 scratch(document, 2)
 vim.cmd('Mtoc insert')
 vim.api.nvim_buf_set_lines(0, -1, -1, false, { '## Three' })

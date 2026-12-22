@@ -95,8 +95,11 @@ there are.
 
 ## Fences and code blocks are matched as plain text
 
-A fence is the configured text wrapped in `<!-- -->`, found by plain substring
-search. `locate_toc` searches only while `fences.enabled` is set. `render_toc`
+A fence is the configured text wrapped in `<!-- -->`, alone on its line apart
+from surrounding whitespace. `is_toc_fence` in `toc.lua` is that test. A line
+that only quotes a fence is prose, and the update on save has to leave it
+alone. The ToC runs from the last start fence above the first end fence.
+`locate_toc` searches only while `fences.enabled` is set. `render_toc`
 writes no fences with it off, so a ToC found by its fences would lose them on
 the next update. Equal start and end texts take their own scan in
 `_find_fences_same`, because one line would otherwise match both. A code block
