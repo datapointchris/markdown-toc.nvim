@@ -2,10 +2,16 @@ name: panvimdoc
 
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
   docs:
     runs-on: ubuntu-26.04
     name: panvimdoc
+    # git-auto-commit-action pushes the regenerated doc/mtoc.txt.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - name: panvimdoc
