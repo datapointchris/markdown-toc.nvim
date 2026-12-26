@@ -15,11 +15,13 @@ local function fmt_fence(fence)
 end
 
 ---The lines of a ToC placed below line `insert_at` of `buffer`, fenced unless `disable_fence`.
----nil where there are no headings and no fences to insert in their place.
+---nil where there are no headings and no fences to insert in their place, with the line the
+---scan listed headings below, 0 for the whole buffer.
 ---@param buffer string[]
 ---@param insert_at integer
 ---@param disable_fence boolean|nil
----@return string[]|nil
+---@return string[]|nil lines
+---@return integer|nil list_from
 local function render_toc(buffer, insert_at, disable_fence)
   local list_from = insert_at
   if config.opts.headings.before_toc then
@@ -32,7 +34,7 @@ local function render_toc(buffer, insert_at, disable_fence)
   local lines = toc.gen_toc_list(list_from, buffer)
   if empty_or_nil(lines) then
     if not use_fence then
-      return nil
+      return nil, list_from
     end
     return { fmt_fence(fences.start_text), '', fmt_fence(fences.end_text) }
   end
@@ -52,12 +54,32 @@ local function render_toc(buffer, insert_at, disable_fence)
   return lines
 end
 
+---Report a scan that found no heading to list: where it looked, and what lists more.
+---A scan of the whole buffer is widened only by its filters. One that started lower is also
+---widened by `start_higher`, which differs between an insert and a rewrite.
+---@param list_from integer The line the scan listed headings below, 0 for the whole buffer
+---@param start_higher string What makes the scan start above `list_from`
+local function notify_no_headings(list_from, start_higher)
+  local headings = config.opts.headings
+  local where = list_from == 0 and 'in the buffer' or ('below line %d'):format(list_from)
+  local found = ('No markdown headings %s at levels %d to %d that headings.exclude leaves in.'):format(
+    where,
+    headings.min_level,
+    headings.max_level
+  )
+  local remedy = start_higher
+  if list_from == 0 then
+    remedy = 'Add a heading, or loosen headings.min_level, headings.max_level or headings.exclude.'
+  end
+  vim.notify(found .. ' ' .. remedy, vim.log.levels.ERROR)
+end
+
 local function insert_toc(opts)
   opts = opts or {}
   local insert_at = opts.line or utils.current_line()
-  local lines = render_toc(vim.api.nvim_buf_get_lines(0, 0, -1, false), insert_at, opts.disable_fence)
+  local lines, list_from = render_toc(vim.api.nvim_buf_get_lines(0, 0, -1, false), insert_at, opts.disable_fence)
   if not lines then
-    vim.notify('No markdown headings', vim.log.levels.ERROR)
+    notify_no_headings(list_from, 'Move the cursor above them, or set headings.before_toc = true to list from the top.')
     return
   end
   utils.insert_lines(insert_at, lines)
@@ -75,9 +97,9 @@ local function replace_toc(s, e, opts)
   local old = vim.list_slice(buffer, s, e)
   local rest = vim.list_extend(vim.list_slice(buffer, 1, s - 1), vim.list_slice(buffer, e + 1))
 
-  local lines = render_toc(rest, s - 1, opts.disable_fence)
+  local lines, list_from = render_toc(rest, s - 1, opts.disable_fence)
   if not lines then
-    vim.notify('No markdown headings', vim.log.levels.ERROR)
+    notify_no_headings(list_from, 'Set headings.before_toc = true to list from the top.')
     return
   end
   if vim.deep_equal(old, lines) then
