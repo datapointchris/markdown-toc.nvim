@@ -137,7 +137,12 @@ An update leaves a ToC that is already current untouched. The buffer stays
 unmodified, and no undo entry is made.
 
 `:Mtoc insert` with no headings below the cursor inserts empty fences. With
-fences off it prints `No markdown headings` instead.
+fences off it prints `No markdown headings` instead. The error names the line
+the scan started below and the levels it listed. It suggests moving the cursor
+above the headings, or setting `headings.before_toc = true`. A range
+`:'<,'>Mtoc` with no headings below the range prints the same error, and
+suggests `headings.before_toc = true`. When the scan covered the whole buffer,
+it points at `headings.min_level`, `headings.max_level` and `headings.exclude`.
 
 `:Mtoc update` and `:Mtoc remove` act only between a start fence and an end
 fence below it, and only with fences on. Otherwise each prints one of these,
